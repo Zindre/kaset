@@ -46,6 +46,10 @@ final class ScrobblingCoordinator {
         self.services.filter { self.settings.isServiceEnabled($0.serviceName) && $0.authState.isConnected }
     }
 
+    private var eligibleServiceNames: Set<String> {
+        Set(self.eligibleServices.map(\.serviceName))
+    }
+
     private var thresholds: ScrobbleThresholds {
         ScrobbleThresholds(percent: self.settings.scrobblePercentThreshold, minSeconds: self.settings.scrobbleMinSeconds)
     }
@@ -86,7 +90,7 @@ final class ScrobblingCoordinator {
         }
         for finalization in self.finalizations.values {
             finalization.task.cancel()
-            finalization.fallback.forEach(self.queue.enqueue)
+            finalization.fallback.forEach { self.queue.enqueue($0, for: self.eligibleServiceNames) }
         }
         self.finalizations.removeAll()
     }
@@ -195,7 +199,7 @@ final class ScrobblingCoordinator {
         guard !fresh.isEmpty else { return }
         for (key, track) in fresh.sorted(by: { $0.value.timestamp < $1.value.timestamp }) {
             play.enqueued.insert(key)
-            self.queue.enqueue(track)
+            self.queue.enqueue(track, for: self.eligibleServiceNames)
         }
         self.scheduleFlush()
     }
@@ -255,7 +259,7 @@ final class ScrobblingCoordinator {
     }
 
     private func scheduleFlush() {
-        guard self.observation != nil, !self.eligibleServices.isEmpty, !self.queue.isEmpty else {
+        guard self.observation != nil, self.queue.hasPending(for: self.eligibleServiceNames) else {
             self.flushTask?.cancel()
             self.flushTask = nil
             return

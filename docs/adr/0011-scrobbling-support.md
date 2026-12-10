@@ -79,3 +79,4 @@ Session keys are stored in macOS Keychain using the Security framework (`kSecCla
 ## References
 
 - [Last.fm API signing protocol](https://www.last.fm/api/authspec#_8-signing-calls)
+- [ADR-0056: ListenBrainz scrobbling and per-service delivery](0056-listenbrainz-scrobbling.md)

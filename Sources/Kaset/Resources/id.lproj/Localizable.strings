@@ -72,6 +72,7 @@
 "Check for Updates" = "Periksa Pembaruan";
 "Check for Updates..." = "Periksa Pembaruan...";
 "Check Now" = "Periksa Sekarang";
+"Checking token…" = "Memeriksa token…";
 "Choose the language for content and search results from YouTube Music" = "Pilih bahasa untuk konten dan hasil pencarian dari YouTube Music";
 "Choose the preferred audio quality for YouTube Music playback" = "Pilih kualitas audio yang disukai untuk pemutaran YouTube Music";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Pilih tombol yang muncul di widget Sedang Diputar di Pusat Kontrol";
@@ -136,6 +137,9 @@
 "Drag to reorder" = "Seret untuk mengurutkan ulang";
 "E" = "E";
 "Number %lld, %@" = "Nomor %1$lld, %2$@";
+"Open Account Settings" = "Buka Pengaturan Akun";
+"Paste the user token shown in your account settings." = "Tempel token pengguna yang ditampilkan di pengaturan akun Anda.";
+"User Token" = "Token pengguna";
 "e.g., Remove slow songs, reorder by energy..." = "mis. Hapus lagu lambat, urutkan ulang berdasarkan energi...";
 "Edit" = "Edit";
 "Electronic" = "Elektronik";

@@ -72,6 +72,7 @@
 "Check for Updates" = "Перевірити оновлення";
 "Check for Updates..." = "Перевірити оновлення...";
 "Check Now" = "Перевірити зараз";
+"Checking token…" = "Перевірка токена…";
 "Choose the language for content and search results from YouTube Music" = "Виберіть мову контенту та результатів пошуку в YouTube Music";
 "Choose the preferred audio quality for YouTube Music playback" = "Виберіть бажану якість звуку для відтворення в YouTube Music";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Виберіть кнопки у віджеті «Зараз грає» в Центрі керування";
@@ -136,6 +137,9 @@
 "Drag to reorder" = "Перетягніть, щоб змінити порядок";
 "E" = "E";
 "Number %lld, %@" = "Номер %1$lld, %2$@";
+"Open Account Settings" = "Відкрити налаштування облікового запису";
+"Paste the user token shown in your account settings." = "Вставте токен користувача з налаштувань вашого облікового запису.";
+"User Token" = "Токен користувача";
 "e.g., Remove slow songs, reorder by energy..." = "напр., прибрати повільні пісні, змінити порядок за енергією...";
 "Edit" = "Редагувати";
 "Electronic" = "Електроніка";

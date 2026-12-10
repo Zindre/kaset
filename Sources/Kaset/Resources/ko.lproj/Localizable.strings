@@ -72,6 +72,7 @@
 "Check for Updates" = "업데이트 확인";
 "Check for Updates..." = "업데이트 확인...";
 "Check Now" = "지금 확인";
+"Checking token…" = "토큰 확인 중…";
 "Choose the language for content and search results from YouTube Music" = "YouTube Music의 콘텐츠 및 검색 결과 언어를 선택하세요";
 "Choose the preferred audio quality for YouTube Music playback" = "YouTube Music 재생에 사용할 선호 오디오 품질을 선택하세요";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "제어 센터의 지금 재생 중 위젯에 표시할 버튼을 선택하세요";
@@ -136,6 +137,9 @@
 "Drag to reorder" = "드래그하여 순서 변경";
 "E" = "E";
 "Number %lld, %@" = "%1$lld위, %2$@";
+"Open Account Settings" = "계정 설정 열기";
+"Paste the user token shown in your account settings." = "계정 설정에 표시된 사용자 토큰을 붙여넣으세요.";
+"User Token" = "사용자 토큰";
 "e.g., Remove slow songs, reorder by energy..." = "예: 느린 곡 제거, 에너지순으로 재정렬...";
 "Edit" = "편집";
 "Electronic" = "일렉트로닉";

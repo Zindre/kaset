@@ -78,6 +78,7 @@
 "Check Now" = "立即檢查";
 "Check for Updates" = "檢查更新";
 "Check for Updates..." = "檢查更新…";
+"Checking token…" = "正在檢查權杖…";
 "Choose the language for content and search results from YouTube Music" = "選擇 YouTube Music 內容和搜尋結果的語言";
 "Choose the preferred audio quality for YouTube Music playback" = "選擇 YouTube Music 播放的偏好音訊品質";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "選擇控制中心「正在播放」小工具中顯示哪些按鈕";
@@ -218,6 +219,8 @@
 "Kaset could not remove saved sign-in data. Try signing out again before quitting." = "Kaset 無法移除已儲存的登入資料。請在結束前重新嘗試登出。";
 "Kaset could not safely clear saved sign-in data. Retry before signing in again." = "Kaset 無法安全地清除已儲存的登入資料。請重試後再登入。";
 "Number %lld, %@" = "第 %1$lld 名，%2$@";
+"Open Account Settings" = "開啟帳號設定";
+"Paste the user token shown in your account settings." = "貼上帳號設定中顯示的使用者權杖。";
 "Playback speed" = "播放速度";
 "Sign-In Temporarily Unavailable" = "暫時無法登入";
 "Kaset could not read saved sign-in data. Retry to restore your session." = "Kaset 無法讀取已儲存的登入資料。請重試以還原工作階段。";
@@ -530,6 +533,7 @@
 "Upload songs to YouTube Music to browse them here." = "將歌曲上傳至 YouTube Music 後，即可在此瀏覽。";
 "Uploads" = "上傳內容";
 "Use Legacy macOS 15 UI" = "使用舊版 macOS 15 介面";
+"User Token" = "使用者權杖";
 "Version" = "版本";
 "Video" = "影片";
 "Video Window" = "影片視窗";

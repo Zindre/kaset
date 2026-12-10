@@ -18,7 +18,11 @@ final class ScrobbleHarness {
     private let suiteName = "ScrobbleHarness-\(UUID().uuidString)"
     private let directory = FileManager.default.temporaryDirectory.appending(path: "ScrobbleHarness-\(UUID().uuidString)")
 
-    init(usesParser: Bool = false, configure: ((inout ScrobblingCoordinator.Options) -> Void)? = nil) throws {
+    init(
+        usesParser: Bool = false,
+        otherServices: [MockScrobbleService] = [],
+        configure: ((inout ScrobblingCoordinator.Options) -> Void)? = nil
+    ) throws {
         let defaults = try #require(UserDefaults(suiteName: self.suiteName))
         self.settings = SettingsManager(defaults: defaults)
         self.settings.setServiceEnabled("Mock", true)
@@ -32,7 +36,7 @@ final class ScrobbleHarness {
         configure?(&options)
         self.coordinator = ScrobblingCoordinator(
             playerService: self.player,
-            services: [self.service],
+            services: [self.service] + otherServices,
             mixTracklistParser: usesParser ? MixTracklistParser(youTubeClient: self.youTube) : nil,
             settingsManager: self.settings,
             options: options

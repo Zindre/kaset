@@ -80,6 +80,18 @@ struct ScrobblingCoordinatorTests {
         }
     }
 
+    @Test("Queues each scrobble for the services that are enabled and connected")
+    func queuesForEligibleServices() async throws {
+        let enabled = MockScrobbleService(serviceName: "Enabled")
+        let disabled = MockScrobbleService(serviceName: "Disabled")
+        let harness = try ScrobbleHarness(otherServices: [enabled, disabled])
+        harness.settings.setServiceEnabled("Enabled", true)
+        harness.start(ScrobbleHarness.song("song", duration: 200))
+        harness.play(seconds: 120)
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(harness.coordinator.queue.entries.map(\.pendingServices) == [["Mock", "Enabled"]])
+    }
+
     @Test("Ignores samples observed for another video")
     func staleSamplesIgnored() throws {
         let harness = try ScrobbleHarness()

@@ -12,6 +12,13 @@ protocol ScrobbleServiceProtocol: Sendable {
     func scrobble(_ tracks: [ScrobbleTrack]) async throws -> [ScrobbleResult]
 }
 
+@MainActor
+protocol TokenScrobbleServiceProtocol: ScrobbleServiceProtocol {
+    var tokenPageURL: URL? { get }
+
+    func connect(token: String) async throws
+}
+
 struct ScrobbleTrack: Codable, Identifiable, Equatable {
     var id = UUID()
     let title: String

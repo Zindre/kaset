@@ -77,6 +77,7 @@
 "Check Now" = "今すぐ確認";
 "Check for Updates" = "アップデートを確認";
 "Check for Updates..." = "アップデートを確認…";
+"Checking token…" = "トークンを確認中…";
 "Choose the language for content and search results from YouTube Music" = "YouTube Music のコンテンツと検索結果の言語を選択";
 "Choose the preferred audio quality for YouTube Music playback" = "YouTube Music の再生に使用する優先オーディオ品質を選択";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "コントロールセンターの「再生中」ウィジェットに表示するボタンを選択";
@@ -333,6 +334,7 @@
 "On" = "オン";
 "One" = "1曲";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "WebKit 対応の拡張機能（有効な **manifest.json** を含む）のみがサポートされます。";
+"Open Account Settings" = "アカウント設定を開く";
 "Open Command Bar (⌘K)" = "コマンドバーを開く（⌘K）";
 "Open Settings" = "設定を開く";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Kaset, then toggle the equalizer on again." = "システム設定 → プライバシーとセキュリティ → 画面とシステムオーディオの録音で Kaset を有効にし、イコライザをオンに戻してください。";
@@ -340,6 +342,7 @@
 "Open the command bar to control music with natural language. Try saying \"play something chill\" or \"add jazz to queue\"." = "自然な言葉で音楽を操作するにはコマンドバーを開きます。「play something chill」や「add jazz to queue」のように話しかけてみてください。";
 "Options…" = "オプション…";
 "Output" = "出力";
+"Paste the user token shown in your account settings." = "アカウント設定に表示されているユーザートークンを貼り付けてください。";
 "Pause" = "一時停止";
 "Permission needed" = "権限が必要です";
 "Piano" = "ピアノ";
@@ -529,6 +532,7 @@
 "Upload songs to YouTube Music to browse them here." = "ここで閲覧するには、YouTube Music に曲をアップロードしてください。";
 "Uploads" = "アップロード";
 "Use Legacy macOS 15 UI" = "macOS 15 レガシー UI を使用";
+"User Token" = "ユーザートークン";
 "Version" = "バージョン";
 "Video" = "動画";
 "Video Window" = "動画ウィンドウ";

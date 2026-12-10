@@ -72,6 +72,7 @@
 "Check for Updates" = "Rechercher des mises à jour";
 "Check for Updates..." = "Rechercher les mises à jour...";
 "Check Now" = "Vérifier maintenant";
+"Checking token…" = "Vérification du jeton…";
 "Choose the language for content and search results from YouTube Music" = "Choisissez la langue du contenu et des résultats de recherche de YouTube Music";
 "Choose the preferred audio quality for YouTube Music playback" = "Choisissez la qualité audio préférée pour la lecture sur YouTube Music";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Choisissez les boutons affichés dans le widget En lecture du Centre de contrôle";
@@ -136,6 +137,9 @@
 "Drag to reorder" = "Glissez pour réorganiser";
 "E" = "E";
 "Number %lld, %@" = "Numéro %1$lld, %2$@";
+"Open Account Settings" = "Ouvrir les réglages du compte";
+"Paste the user token shown in your account settings." = "Collez le jeton utilisateur affiché dans les réglages de votre compte.";
+"User Token" = "Jeton utilisateur";
 "e.g., Remove slow songs, reorder by energy..." = "p. ex. Supprimer les morceaux lents, réorganiser par énergie...";
 "Edit" = "Modifier";
 "Electronic" = "Électronique";

@@ -72,6 +72,7 @@
 "Check for Updates" = "Güncellemeleri Denetle";
 "Check for Updates..." = "Güncellemeleri Denetle...";
 "Check Now" = "Şimdi Denetle";
+"Checking token…" = "Belirteç denetleniyor…";
 "Choose the language for content and search results from YouTube Music" = "YouTube Music içeriği ve arama sonuçları için dili seçin";
 "Choose the preferred audio quality for YouTube Music playback" = "YouTube Music oynatımı için tercih edilen ses kalitesini seçin";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Kontrol Merkezi'ndeki Şu An Çalıyor widget'ında hangi düğmelerin görüneceğini seçin";
@@ -136,6 +137,9 @@
 "Drag to reorder" = "Yeniden sıralamak için sürükleyin";
 "E" = "E";
 "Number %lld, %@" = "%1$lld numara, %2$@";
+"Open Account Settings" = "Hesap Ayarlarını Aç";
+"Paste the user token shown in your account settings." = "Hesap ayarlarınızda gösterilen kullanıcı belirtecini yapıştırın.";
+"User Token" = "Kullanıcı belirteci";
 "e.g., Remove slow songs, reorder by energy..." = "örn. Yavaş şarkıları kaldır, enerjiye göre yeniden sırala...";
 "Edit" = "Düzenle";
 "Electronic" = "Elektronik";
