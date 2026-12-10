@@ -81,12 +81,14 @@ final class ScrobbleQueue {
                 for result in results where !result.accepted {
                     self.logger.warning("\(name) rejected \(result.track.title): \(result.errorMessage ?? "unknown reason")")
                 }
-                let accepted = Set(results.filter(\.accepted).map(\.track.id))
-                for index in self.entries.indices where accepted.contains(self.entries[index].track.id) {
+                let settled = Set(results.filter { $0.accepted || !$0.retryable }.map(\.track.id))
+                for index in self.entries.indices where settled.contains(self.entries[index].track.id) {
                     self.entries[index].pendingServices.remove(name)
                     changed = true
                 }
             } catch is CancellationError {
+                break
+            } catch let error as URLError where error.code == .cancelled {
                 break
             } catch {
                 self.logger.error("\(name) flush failed: \(error.localizedDescription)")

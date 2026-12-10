@@ -92,4 +92,5 @@ struct ScrobbleResult {
     let track: ScrobbleTrack
     let accepted: Bool
     var errorMessage: String?
+    var retryable = true
 }

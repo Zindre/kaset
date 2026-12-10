@@ -7,6 +7,7 @@ final class MockScrobbleService: ScrobbleServiceProtocol {
     var authState: ScrobbleAuthState = .connected(username: "mockuser")
     var scrobbleError: Error?
     var rejectedTitles: Set<String> = []
+    var finalRejectedTitles: Set<String> = []
     private(set) var restoreSessionCalled = false
     private(set) var nowPlayingTracks: [ScrobbleTrack] = []
     private(set) var scrobbledBatches: [[ScrobbleTrack]] = []
@@ -36,6 +37,9 @@ final class MockScrobbleService: ScrobbleServiceProtocol {
         if let scrobbleError {
             throw scrobbleError
         }
-        return tracks.map { ScrobbleResult(track: $0, accepted: !self.rejectedTitles.contains($0.title)) }
+        return tracks.map { track in
+            let final = self.finalRejectedTitles.contains(track.title)
+            return ScrobbleResult(track: track, accepted: !final && !self.rejectedTitles.contains(track.title), retryable: !final)
+        }
     }
 }

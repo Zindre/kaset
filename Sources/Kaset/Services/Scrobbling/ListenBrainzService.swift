@@ -66,7 +66,7 @@ final class ListenBrainzService: TokenScrobbleServiceProtocol {
         self.authState = .authenticating
         do {
             let username = try await self.validate(token)
-            guard self.authState == .authenticating else { return }
+            guard self.authState == .authenticating else { throw CancellationError() }
             try self.credentialStore.set(token, for: .listenBrainzToken)
             try self.credentialStore.set(username, for: .listenBrainzUsername)
             self.token = token
@@ -108,7 +108,10 @@ final class ListenBrainzService: TokenScrobbleServiceProtocol {
                 try await self.submitIndividually(submittable, token: token, rejections: &rejections)
             }
         }
-        return tracks.map { ScrobbleResult(track: $0, accepted: rejections[$0.id] == nil, errorMessage: rejections[$0.id]) }
+        return tracks.map { track in
+            guard let message = rejections[track.id] else { return ScrobbleResult(track: track, accepted: true) }
+            return ScrobbleResult(track: track, accepted: false, errorMessage: message, retryable: false)
+        }
     }
 
     static func isSubmittable(_ track: ScrobbleTrack) -> Bool {
@@ -201,16 +204,20 @@ final class ListenBrainzService: TokenScrobbleServiceProtocol {
         do {
             try Self.check(status: status, body: body)
         } catch ScrobbleError.invalidCredentials {
-            self.authState = .error(ScrobbleError.invalidCredentials.localizedDescription)
+            if self.token == token {
+                self.token = nil
+                self.credentialStore.remove(.listenBrainzToken)
+                self.credentialStore.remove(.listenBrainzUsername)
+                self.authState = .error(ScrobbleError.invalidCredentials.localizedDescription)
+            }
             throw ScrobbleError.invalidCredentials
         }
     }
 
     private func submitIndividually(_ tracks: [ScrobbleTrack], token: String, rejections: inout [UUID: String]) async throws {
-        for (index, track) in tracks.enumerated() {
-            if index > 0 {
-                try await Task.sleep(for: self.fallbackDelay)
-            }
+        for track in tracks {
+            try await Task.sleep(for: self.fallbackDelay)
+            guard self.token == token else { throw ScrobbleError.sessionExpired }
             do {
                 try await self.submit(.single, [track], token: token)
             } catch let rejection as Rejection {

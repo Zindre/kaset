@@ -85,7 +85,7 @@ struct ScrobbleQueueTests {
         #expect(queue.isEmpty)
     }
 
-    @Test("Keeps tracks for services that are not flushed and retries rejections per service")
+    @Test("Keeps tracks for unflushed services, retries rejections per service and drops final ones")
     func perServiceRejection() async {
         defer { try? FileManager.default.removeItem(at: self.directory) }
         let queue = ScrobbleQueue(directory: self.directory)
@@ -95,6 +95,11 @@ struct ScrobbleQueueTests {
         second.rejectedTitles = ["Song"]
         await queue.flush(to: [first, second])
         #expect(queue.entries.map(\.pendingServices) == [["Second", "Offline"]])
+        second.rejectedTitles = []
+        second.finalRejectedTitles = ["Song"]
+        await queue.flush(to: [first, second])
+        #expect(queue.entries.map(\.pendingServices) == [["Offline"]])
+        #expect(first.scrobbledBatches.count == 1)
     }
 
     @Test("Migrates a queue file written before per-service delivery")

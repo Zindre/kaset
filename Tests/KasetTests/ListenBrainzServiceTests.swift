@@ -156,6 +156,7 @@ struct ListenBrainzServiceTests {
 
     @Test("Connecting validates the token, stores it and disconnect clears it")
     func connectAndDisconnect() async throws {
+        defer { self.removeCredentials() }
         let service = self.makeService { _, _ in (200, ["valid": true, "user_name": "testuser"]) }
         try await service.connect(token: "  mock-token\n")
         #expect(service.authState == .connected(username: "testuser"))
@@ -214,6 +215,7 @@ struct ListenBrainzServiceTests {
         let results = try await service.scrobble(tracks)
         #expect(results.map(\.accepted) == [true, false, true])
         #expect(results[1].errorMessage == "bad listen")
+        #expect(results.map(\.retryable) == [true, false, true])
         #expect(self.exchanges.map { $0.body["listen_type"] } == ["import", "single", "single", "single"])
     }
 
@@ -226,7 +228,7 @@ struct ListenBrainzServiceTests {
             ScrobbleTrack(title: "Song", artist: "Artist", timestamp: Date(timeIntervalSince1970: 0)),
         ]
         let results = try await service.scrobble(tracks)
-        #expect(results.allSatisfy { !$0.accepted && $0.errorMessage != nil })
+        #expect(results.allSatisfy { !$0.accepted && !$0.retryable && $0.errorMessage != nil })
         #expect(self.exchanges.isEmpty)
     }
 
@@ -238,5 +240,26 @@ struct ListenBrainzServiceTests {
             try await service.scrobble([ScrobbleTrack(title: "Song", artist: "Artist")])
         }
         #expect(!service.authState.isConnected)
+        #expect(self.store.value(for: .listenBrainzToken) == nil)
+        await #expect(throws: ScrobbleError.sessionExpired) {
+            try await service.scrobble([ScrobbleTrack(title: "Song", artist: "Artist")])
+        }
+    }
+
+    @Test("Cancelling while a token is checked does not connect")
+    func cancelDuringValidation() async {
+        defer { self.removeCredentials() }
+        let service = self.makeService { _, _ in
+            Thread.sleep(forTimeInterval: 0.2)
+            return (200, ["valid": true, "user_name": "testuser"])
+        }
+        let connection = Task { try await service.connect(token: "mock-token") }
+        while service.authState != .authenticating {
+            await Task.yield()
+        }
+        await service.disconnect()
+        await #expect(throws: CancellationError.self) { try await connection.value }
+        #expect(service.authState == .disconnected)
+        #expect(self.store.value(for: .listenBrainzToken) == nil)
     }
 }
