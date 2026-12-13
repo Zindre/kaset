@@ -15,6 +15,11 @@ final class MockPlaylistAPI {
         let playlistId: String
     }
 
+    struct AddSongsToPlaylistCall: Equatable {
+        let videoIds: [String]
+        let playlistId: String
+    }
+
     struct RemoveSongFromPlaylistCall: Equatable {
         let videoId: String
         let setVideoId: String
@@ -42,6 +47,7 @@ final class MockPlaylistAPI {
     var beforeCreatePlaylistReturn: (@MainActor () async -> Void)?
     var beforeDeletePlaylistReturn: (@MainActor (String) async -> Void)?
     var addSongToPlaylistCalls: [AddSongToPlaylistCall] = []
+    var addSongsToPlaylistCalls: [AddSongsToPlaylistCall] = []
     var removeSongFromPlaylistCalls: [RemoveSongFromPlaylistCall] = []
     var deletePlaylistIds: [String] = []
     var removeSongFromPlaylistError: (any Error)?
@@ -132,6 +138,11 @@ final class MockPlaylistAPI {
         }
     }
 
+    func addSongsToPlaylist(videoIds: [String], playlistId: String) throws {
+        self.addSongsToPlaylistCalls.append(AddSongsToPlaylistCall(videoIds: videoIds, playlistId: playlistId))
+        try self.failure.check()
+    }
+
     func removeSongFromPlaylist(videoId: String, setVideoId: String, playlistId: String) async throws {
         self.removeSongFromPlaylistCalls.append(RemoveSongFromPlaylistCall(videoId: videoId, setVideoId: setVideoId, playlistId: playlistId))
         if self.shouldWaitForRemoveSongFromPlaylistResponse {
@@ -180,6 +191,7 @@ final class MockPlaylistAPI {
         self.beforeCreatePlaylistReturn = nil
         self.beforeDeletePlaylistReturn = nil
         self.addSongToPlaylistCalls = []
+        self.addSongsToPlaylistCalls = []
         self.deletePlaylistIds = []
     }
 

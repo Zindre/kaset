@@ -304,3 +304,17 @@ final class YTMusicClient: YTMusicClientProtocol {
         self.cache.invalidate(matching: "browse:")
     }
 }
+
+extension YTMusicClient {
+    func addSongsToPlaylist(videoIds: [String], playlistId: String) async throws {
+        let actions = videoIds.map { videoId -> JSON in
+            ["action": "ACTION_ADD_VIDEO", "addedVideoId": .string(videoId), "dedupeOption": "DEDUPE_OPTION_DROP_DUPLICATE"]
+        }
+        let body: JSON = ["playlistId": .string(Self.unprefixed(playlistId)), "actions": .array(actions)]
+        let json = try await self.transport.request("browse/edit_playlist", body)
+        self.cache.invalidateMutationCaches()
+        guard json["status"].string != "STATUS_FAILED" else {
+            throw YTMusicError.apiError(message: "YouTube Music did not add the tracks to the playlist.", code: nil)
+        }
+    }
+}

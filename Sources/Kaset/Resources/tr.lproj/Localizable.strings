@@ -11,12 +11,13 @@
 "Account" = "Hesap";
 "Acoustic" = "Akustik";
 "Active" = "Etkin";
+"Add Album to Playlist" = "Albümü çalma listesine ekle";
+"Add Track to Playlist" = "Parçayı çalma listesine ekle";
 "Add a comment…" = "Yorum ekle…";
 "Add a WebKit-compatible extension to get started." = "Başlamak için WebKit uyumlu bir uzantı ekleyin.";
 "Add Extension…" = "Uzantı ekle…";
 "Add to Favorites" = "Favorilere Ekle";
 "Add to Library" = "Kitaplığa Ekle";
-"Add to Playlist" = "Çalma listesine ekle";
 "Add to Queue" = "Sıraya Ekle";
 "Add to Sidebar" = "Kenar Çubuğuna Ekle";
 "Add to Watch Later" = "Daha Sonra İzle'ye ekle";

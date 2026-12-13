@@ -76,6 +76,32 @@ enum LibraryMutationActions {
         }
     }
 
+    static func addAlbumToPlaylist(_ album: Album, playlist: AddToPlaylistOption, client: any YTMusicClientProtocol) async throws {
+        try await self.withAccountBoundaryTracking {
+            let videoIds = try await self.albumVideoIds(album, client: client)
+            try Task.checkCancellation()
+            try await client.addSongsToPlaylist(videoIds: videoIds, playlistId: playlist.playlistId)
+            self.invalidateResponseCaches()
+        }
+    }
+
+    static func albumVideoIds(_ album: Album, client: any YTMusicClientProtocol) async throws -> [String] {
+        let response = try await client.getPlaylist(id: album.id)
+        let requiresAuth = response.detail.requiresPersonalAccountForContinuations
+        var tracks = response.detail.tracks
+        var token = response.continuationToken
+        while let current = token {
+            let page = try await client.getPlaylistContinuation(token: current, requiresAuth: requiresAuth)
+            guard !page.tracks.isEmpty else { break }
+            tracks += page.tracks
+            token = page.continuationToken
+        }
+        var seen = Set<String>()
+        let videoIds = tracks.filter(\.isPlayable).map(\.videoId).filter { seen.insert($0).inserted }
+        guard !videoIds.isEmpty else { throw YTMusicError.invalidInput("This album has no playable tracks.") }
+        return videoIds
+    }
+
     static func setPlaylist(_ playlist: Playlist, inLibrary: Bool, client: any YTMusicClientProtocol) async throws {
         try await self.mutate(key: LibraryContentIdentity.playlistKey(for: playlist.id)) {
             if inLibrary {

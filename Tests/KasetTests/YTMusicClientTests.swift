@@ -86,6 +86,20 @@ struct YTMusicClientTests {
         #expect(server.requests.first?.headers["Authorization"]?.hasPrefix("SAPISIDHASH ") == true)
     }
 
+    @Test(arguments: ["STATUS_SUCCEEDED", "STATUS_FAILED"])
+    func addingSongsSendsOneEditThatDropsDuplicates(status: String) async throws {
+        let server = InnerTubeServer { _ in (200, ["status": .string(status)]) }
+        let client = try await server.client(authenticated: true)
+        let error = await self.error { try await client.addSongsToPlaylist(videoIds: ["one", "two"], playlistId: "VLPLtarget") }
+        #expect((error != nil) == (status == "STATUS_FAILED"))
+        #expect(server.requests.map(\.endpoint) == ["browse/edit_playlist"])
+        let body = try #require(server.requests.first?.body)
+        #expect(body["playlistId"].string == "PLtarget")
+        let actions = body["actions"].array
+        #expect(actions.map { $0["addedVideoId"].string } == ["one", "two"])
+        #expect(actions.allSatisfy { $0["action"].string == "ACTION_ADD_VIDEO" && $0["dedupeOption"].string == "DEDUPE_OPTION_DROP_DUPLICATE" })
+    }
+
     @Test(arguments: [401, 403])
     func unauthorizedStatusThrowsAuthExpired(status: Int) async throws {
         let server = InnerTubeServer { _ in (status, [:]) }

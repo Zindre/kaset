@@ -11,12 +11,13 @@
 "Account" = "Учетная запись";
 "Acoustic" = "Акустика";
 "Active" = "Активно";
+"Add Album to Playlist" = "Добавить альбом в плейлист";
+"Add Track to Playlist" = "Добавить трек в плейлист";
 "Add a comment…" = "Добавить комментарий…";
 "Add a WebKit-compatible extension to get started." = "Чтобы начать, добавьте расширение, совместимое с WebKit.";
 "Add Extension…" = "Добавить расширение…";
 "Add to Favorites" = "Добавить в избранное";
 "Add to Library" = "Добавить в медиатеку";
-"Add to Playlist" = "Добавить в плейлист";
 "Add to Queue" = "Добавить в очередь";
 "Add to Sidebar" = "Добавить на боковую панель";
 "Add to Watch Later" = "Добавить в \"Посмотреть позже\"";

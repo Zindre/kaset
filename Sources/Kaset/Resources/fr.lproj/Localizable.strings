@@ -11,12 +11,13 @@
 "Account" = "Compte";
 "Acoustic" = "Acoustique";
 "Active" = "Actif";
+"Add Album to Playlist" = "Ajouter l'album à la playlist";
+"Add Track to Playlist" = "Ajouter le morceau à la playlist";
 "Add a comment…" = "Ajouter un commentaire…";
 "Add a WebKit-compatible extension to get started." = "Ajoutez une extension compatible WebKit pour commencer.";
 "Add Extension…" = "Ajouter une extension…";
 "Add to Favorites" = "Ajouter aux favoris";
 "Add to Library" = "Ajouter à la bibliothèque";
-"Add to Playlist" = "Ajouter à la playlist";
 "Add to Queue" = "Ajouter à la file d'attente";
 "Add to Sidebar" = "Ajouter à la barre latérale";
 "Add to Watch Later" = "Ajouter à Regarder plus tard";

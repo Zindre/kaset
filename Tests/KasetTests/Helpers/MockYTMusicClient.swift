@@ -187,6 +187,10 @@ final class MockYTMusicClient: YTMusicClientProtocol {
         try self.playlists.addSongToPlaylist(videoId: videoId, playlistId: playlistId)
     }
 
+    func addSongsToPlaylist(videoIds: [String], playlistId: String) async throws {
+        try self.playlists.addSongsToPlaylist(videoIds: videoIds, playlistId: playlistId)
+    }
+
     func removeSongFromPlaylist(videoId: String, setVideoId: String, playlistId: String) async throws {
         try await self.playlists.removeSongFromPlaylist(videoId: videoId, setVideoId: setVideoId, playlistId: playlistId)
     }

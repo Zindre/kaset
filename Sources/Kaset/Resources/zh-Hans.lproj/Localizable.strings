@@ -12,12 +12,13 @@
 "Account" = "账号";
 "Acoustic" = "原声";
 "Active" = "已启用";
+"Add Album to Playlist" = "将专辑添加到播放列表";
 "Add Extension…" = "添加扩展…";
+"Add Track to Playlist" = "将歌曲添加到播放列表";
 "Add a WebKit-compatible extension to get started." = "添加一个兼容 WebKit 的扩展即可开始。";
 "Add a comment…" = "添加评论…";
 "Add to Favorites" = "添加到收藏";
 "Add to Library" = "添加到音乐库";
-"Add to Playlist" = "添加到播放列表";
 "Add to Queue" = "添加到队列";
 "Add to Sidebar" = "添加到边栏";
 "Add to Watch Later" = "添加到稍后观看";

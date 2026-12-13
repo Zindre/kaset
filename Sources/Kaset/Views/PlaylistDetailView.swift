@@ -189,7 +189,13 @@ struct PlaylistDetailView: View {
     @ViewBuilder
     private func trackContextMenu(_ track: Song, detail: PlaylistDetail, canRemove: Bool, play: @escaping () -> Void) -> some View {
         if track.isPlayable {
-            SongContextMenu(song: track, client: self.viewModel.client, play: play, showsGoToAlbum: !detail.isAlbum)
+            SongContextMenu(
+                song: track,
+                client: self.viewModel.client,
+                play: play,
+                pageAlbum: detail.isAlbum ? Self.fallbackAlbum(detail) : nil,
+                showsGoToAlbum: !detail.isAlbum
+            )
         }
         if canRemove, track.playlistSetVideoId != nil {
             if track.isPlayable {

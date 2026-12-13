@@ -6,6 +6,7 @@ struct SongContextMenu: View {
     let client: (any YTMusicClientProtocol)?
     var play: (() -> Void)?
     var libraryToggle: SongLibraryToggle?
+    var pageAlbum: Album?
     var showsGoToArtist = true
     var showsGoToAlbum = true
     var navigate: ContextMenuNavigate?
@@ -36,13 +37,17 @@ struct SongContextMenu: View {
             self.libraryButton
         }
         if let client {
-            AddToPlaylistContextMenu(song: self.song, client: client)
+            AddToPlaylistContextMenu(song: self.song, album: self.playlistAlbum, client: client)
         }
         Divider()
         ShareContextMenu.menuItem(for: .song(self.song))
         Divider()
         QueueContextMenuButtons(song: self.song, playerService: self.playerService)
         self.goToItems
+    }
+
+    private var playlistAlbum: Album? {
+        self.pageAlbum ?? self.song.album.flatMap { $0.hasNavigableId ? $0 : nil }
     }
 
     @ViewBuilder

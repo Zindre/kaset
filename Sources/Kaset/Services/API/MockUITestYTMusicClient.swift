@@ -177,6 +177,10 @@ final class MockUITestYTMusicClient: YTMusicClientProtocol {
         await Task.yield()
     }
 
+    func addSongsToPlaylist(videoIds _: [String], playlistId _: String) async throws {
+        await Task.yield()
+    }
+
     func removeSongFromPlaylist(videoId _: String, setVideoId _: String, playlistId _: String) async throws {
         await Task.yield()
     }

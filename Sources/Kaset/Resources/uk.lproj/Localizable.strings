@@ -11,12 +11,13 @@
 "Account" = "Обліковий запис";
 "Acoustic" = "Акустика";
 "Active" = "Активний";
+"Add Album to Playlist" = "Додати альбом до плейлиста";
+"Add Track to Playlist" = "Додати трек до плейлиста";
 "Add a comment…" = "Додати коментар…";
 "Add a WebKit-compatible extension to get started." = "Щоб почати, додайте розширення, сумісне з WebKit.";
 "Add Extension…" = "Додати розширення…";
 "Add to Favorites" = "Додати до обраного";
 "Add to Library" = "Додати до бібліотеки";
-"Add to Playlist" = "Додати до плейлиста";
 "Add to Queue" = "Додати до черги";
 "Add to Sidebar" = "Додати на бічну панель";
 "Add to Watch Later" = "Додати до \"Переглянути пізніше\"";

@@ -12,12 +12,13 @@
 "Account" = "帳號";
 "Acoustic" = "原聲";
 "Active" = "已啟用";
+"Add Album to Playlist" = "將專輯加入播放清單";
 "Add Extension…" = "新增擴充功能…";
+"Add Track to Playlist" = "將歌曲加入播放清單";
 "Add a WebKit-compatible extension to get started." = "新增一個相容 WebKit 的擴充功能即可開始。";
 "Add a comment…" = "新增留言…";
 "Add to Favorites" = "加入收藏";
 "Add to Library" = "加入音樂庫";
-"Add to Playlist" = "加入播放清單";
 "Add to Queue" = "加入待播清單";
 "Add to Sidebar" = "加入側邊欄";
 "Add to Watch Later" = "加入稍後觀看";

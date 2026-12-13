@@ -11,12 +11,13 @@
 "Account" = "الحساب";
 "Acoustic" = "صوتي";
 "Active" = "نشط";
+"Add Album to Playlist" = "إضافة الألبوم إلى قائمة تشغيل";
+"Add Track to Playlist" = "إضافة المقطع إلى قائمة تشغيل";
 "Add a comment…" = "إضافة تعليق…";
 "Add a WebKit-compatible extension to get started." = "أضف إضافة متوافقة مع WebKit للبدء.";
 "Add Extension…" = "إضافة إضافة…";
 "Add to Favorites" = "إضافة إلى المفضلة";
 "Add to Library" = "إضافة إلى المكتبة";
-"Add to Playlist" = "إضافة إلى قائمة تشغيل";
 "Add to Queue" = "إضافة إلى قائمة الانتظار";
 "Add to Sidebar" = "إضافة إلى الشريط الجانبي";
 "Add to Watch Later" = "إضافة إلى المشاهدة لاحقًا";

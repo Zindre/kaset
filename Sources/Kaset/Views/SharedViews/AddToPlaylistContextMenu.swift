@@ -13,6 +13,7 @@ struct AddToPlaylistContextMenu: View {
     private static let loadTimeout: Duration = .seconds(12)
 
     let song: Song
+    let album: Album?
     let client: any YTMusicClientProtocol
 
     @Environment(AuthService.self) private var authService
@@ -22,32 +23,39 @@ struct AddToPlaylistContextMenu: View {
 
     var body: some View {
         if self.authService.hasPersonalAccount {
-            Menu {
-                Group {
-                    self.options
-                    if case let .loaded(menu) = self.loadState, menu.canCreatePlaylist {
-                        Divider()
-                        Button {
-                            self.createPlaylist()
-                        } label: {
-                            Label(
-                                self.isCreatingPlaylist ? "Creating Playlist…" : "Create Playlist…",
-                                systemImage: "plus.rectangle.on.rectangle"
-                            )
-                        }
-                        .disabled(self.isCreatingPlaylist)
-                    }
-                }
-                .onAppear(perform: self.loadIfNeeded)
-            } label: {
-                Label(String(localized: "Add to Playlist"), systemImage: "text.badge.plus")
+            self.menu(String(localized: "Add Track to Playlist"), systemImage: "text.badge.plus", album: nil)
+            if let album {
+                self.menu(String(localized: "Add Album to Playlist"), systemImage: "rectangle.stack.badge.plus", album: album)
             }
-            .onAppear(perform: self.loadIfNeeded)
         }
     }
 
+    private func menu(_ title: String, systemImage: String, album: Album?) -> some View {
+        Menu {
+            Group {
+                self.options(album: album)
+                if case let .loaded(menu) = self.loadState, menu.canCreatePlaylist {
+                    Divider()
+                    Button {
+                        Task { await self.createPlaylist(album: album) }
+                    } label: {
+                        Label(
+                            self.isCreatingPlaylist ? "Creating Playlist…" : "Create Playlist…",
+                            systemImage: "plus.rectangle.on.rectangle"
+                        )
+                    }
+                    .disabled(self.isCreatingPlaylist)
+                }
+            }
+            .onAppear(perform: self.loadIfNeeded)
+        } label: {
+            Label(title, systemImage: systemImage)
+        }
+        .onAppear(perform: self.loadIfNeeded)
+    }
+
     @ViewBuilder
-    private var options: some View {
+    private func options(album: Album?) -> some View {
         switch self.loadState {
         case .idle, .loading:
             Label(String(localized: "Loading Playlists…"), systemImage: "hourglass")
@@ -55,12 +63,13 @@ struct AddToPlaylistContextMenu: View {
             Label(String(localized: "No Playlists"), systemImage: "music.note.list")
         case let .loaded(menu):
             ForEach(menu.options) { option in
+                let isSelected = album == nil && option.isSelected
                 Button {
-                    Task { await LibraryMutationActions.addSongToPlaylist(self.song, playlist: option, client: self.client) }
+                    Task { await self.add(album: album, to: option) }
                 } label: {
-                    Label(option.title, systemImage: option.isSelected ? "checkmark.circle.fill" : "music.note.list")
+                    Label(option.title, systemImage: isSelected ? "checkmark.circle.fill" : "music.note.list")
                 }
-                .disabled(option.isSelected)
+                .disabled(isSelected)
             }
         case let .failed(message):
             Label(message, systemImage: "exclamationmark.triangle")
@@ -104,16 +113,47 @@ struct AddToPlaylistContextMenu: View {
         }
     }
 
-    private func createPlaylist() {
+    private func add(album: Album?, to option: AddToPlaylistOption) async {
+        guard let album else {
+            await LibraryMutationActions.addSongToPlaylist(self.song, playlist: option, client: self.client)
+            return
+        }
+        let owner = self.playerService.library.accountMutationOwner
+        do {
+            try await LibraryMutationActions.addAlbumToPlaylist(album, playlist: option, client: self.client)
+            guard self.playerService.acceptsAccountMutationOwner(owner) else { return }
+            HapticService.success()
+        } catch {
+            self.presentAlbumError(error, owner: owner)
+        }
+    }
+
+    private func presentAlbumError(_ error: any Error, owner: MusicAccountMutationOwner) {
+        guard !(error is CancellationError), self.playerService.acceptsAccountMutationOwner(owner) else { return }
+        DiagnosticsLogger.api.error("Failed to add album to playlist: \(error.localizedDescription)")
+        SongActionsHelper.presentLibraryUpdateError(error)
+    }
+
+    private func createPlaylist(album: Album?) async {
         guard !self.isCreatingPlaylist else { return }
         let owner = self.playerService.library.accountMutationOwner
         let isValid = { self.playerService.acceptsAccountMutationOwner(owner) }
+        var videoIds = [self.song.videoId]
+        if let album {
+            do {
+                videoIds = try await LibraryMutationActions.albumVideoIds(album, client: self.client)
+            } catch {
+                self.presentAlbumError(error, owner: owner)
+                return
+            }
+            guard isValid() else { return }
+        }
         SongActionsHelper.presentCreatePlaylistDialog(
-            informativeText: "Create a private playlist and add \"\(self.song.title)\" to it.",
+            informativeText: "Create a private playlist and add \"\(album?.title ?? self.song.title)\" to it.",
             request: SongActionsHelper.PlaylistCreationRequest(
                 client: self.client,
-                videoIds: [self.song.videoId],
-                thumbnailURL: self.song.thumbnailURL,
+                videoIds: videoIds,
+                thumbnailURL: album?.thumbnailURL ?? self.song.thumbnailURL,
                 whileValid: isValid
             ),
             onWillCreate: {

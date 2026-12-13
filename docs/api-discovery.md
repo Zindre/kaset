@@ -1018,6 +1018,10 @@ Implementation notes:
 - The `allowDuplicate` client parameter is reserved for future UI; YouTube Music currently handles duplicate behavior server-side.
 - Successful mutations call `APICache.invalidateMutationCaches()`, which clears `browse:`, `next:`, `like:`, and `playlist/get_add_to_playlist:` entries so library views, metadata, and add-to-playlist menus refresh.
 
+##### Add Several Songs to Playlist (`browse/edit_playlist`)
+
+"Add Album to Playlist" sends one `ACTION_ADD_VIDEO` action per track, in album order, each with `"dedupeOption": "DEDUPE_OPTION_DROP_DUPLICATE"`. `DEDUPE_OPTION_CHECK` refuses the whole request when the playlist already holds one of the tracks, and `DEDUPE_OPTION_SKIP` skips the check and stores a second copy. These meanings come from other open-source YouTube Music clients, not from a capture of our own. A refused edit answers HTTP 200 with `"status": "STATUS_FAILED"`, which the client reports as an error.
+
 ##### Create Playlist (`playlist/create`)
 
 ```swift

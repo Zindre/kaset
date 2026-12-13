@@ -10,12 +10,13 @@
 "Acoustic" = "アコースティック";
 "Active" = "有効";
 "Ad" = "広告";
+"Add Album to Playlist" = "アルバムをプレイリストに追加";
 "Add Extension…" = "拡張機能を追加…";
+"Add Track to Playlist" = "曲をプレイリストに追加";
 "Add a WebKit-compatible extension to get started." = "始めるには、WebKit 対応の拡張機能を追加してください。";
 "Add a comment…" = "コメントを追加…";
 "Add to Favorites" = "お気に入りに追加";
 "Add to Library" = "ライブラリに追加";
-"Add to Playlist" = "プレイリストに追加";
 "Add to Queue" = "キューに追加";
 "Add to Sidebar" = "サイドバーに追加";
 "Add to Watch Later" = "後で見るに追加";

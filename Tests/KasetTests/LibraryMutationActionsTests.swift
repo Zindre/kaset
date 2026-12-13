@@ -50,16 +50,40 @@ extension LibraryMutationSerialTests {
 
         @Test("Adding a song to a playlist calls the client")
         func addSongToPlaylist() async {
-            let option = AddToPlaylistOption(
-                playlistId: "VL-target",
-                title: "Target",
-                subtitle: nil,
-                thumbnailURL: nil,
-                isSelected: false,
-                privacyStatus: nil
-            )
+            let option = self.option("VL-target")
             await LibraryMutationActions.addSongToPlaylist(TestFixtures.makeSong(id: "song-1"), playlist: option, client: self.client)
             #expect(self.client.addSongToPlaylistCalls == [.init(videoId: "song-1", playlistId: "VL-target")])
+        }
+
+        @Test("Adding an album to a playlist adds every playable track once, in order, across pages")
+        func addAlbumToPlaylist() async throws {
+            let album = TestFixtures.makeAlbum(id: "MPRE-a")
+            let option = self.option("VL-target")
+            let unplayable = Song(id: "gone", title: "Gone", artists: [], videoId: "gone", isPlayable: false)
+            self.client.playlistDetails[album.id] = PlaylistDetail(
+                playlist: TestFixtures.makePlaylist(id: album.id),
+                tracks: [TestFixtures.makeSong(id: "one"), unplayable, TestFixtures.makeSong(id: "two")]
+            )
+            self.client.playlistContinuationTracks[album.id] = [[TestFixtures.makeSong(id: "one"), TestFixtures.makeSong(id: "three")]]
+            try await LibraryMutationActions.addAlbumToPlaylist(album, playlist: option, client: self.client)
+            #expect(self.client.addSongsToPlaylistCalls == [.init(videoIds: ["one", "two", "three"], playlistId: "VL-target")])
+            #expect(self.client.addSongToPlaylistCalls.isEmpty)
+        }
+
+        @Test("An album without playable tracks, or that fails to load, is reported and adds nothing", arguments: [true, false])
+        func addAlbumToPlaylistFailure(isEmpty: Bool) async {
+            let album = TestFixtures.makeAlbum(id: "MPRE-a")
+            if isEmpty {
+                self.client.playlistDetails[album.id] = PlaylistDetail(playlist: TestFixtures.makePlaylist(id: album.id), tracks: [])
+            }
+            await #expect(throws: YTMusicError.self) {
+                try await LibraryMutationActions.addAlbumToPlaylist(album, playlist: self.option("VL-target"), client: self.client)
+            }
+            #expect(self.client.addSongsToPlaylistCalls.isEmpty)
+        }
+
+        private func option(_ playlistId: String) -> AddToPlaylistOption {
+            AddToPlaylistOption(playlistId: playlistId, title: "Target", subtitle: nil, thumbnailURL: nil, isSelected: false, privacyStatus: nil)
         }
 
         @Test("Album mutations use the OLAK target and update the visible library")

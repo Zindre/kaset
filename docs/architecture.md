@@ -149,6 +149,7 @@ Makes authenticated requests to YouTube Music's internal API:
 - `deletePlaylist(playlistId:)` → Delete a user-owned playlist
 - `getAddToPlaylistOptions(videoId:)` → Fetch the signed-in user's add-to-playlist menu
 - `addSongToPlaylist(videoId:playlistId:allowDuplicate:)` → Add one song to an existing playlist via `browse/edit_playlist`
+- `addSongsToPlaylist(videoIds:playlistId:)` → Add several songs, such as an album, in one `browse/edit_playlist` request that skips songs already in the playlist
 - `createPlaylist(title:description:privacyStatus:videoIds:)` → Create a playlist and optionally seed it with songs
 
 ### YouTubeClient

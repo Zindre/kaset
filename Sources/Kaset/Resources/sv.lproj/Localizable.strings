@@ -11,12 +11,13 @@
 "Account" = "Konto";
 "Acoustic" = "Akustisk";
 "Active" = "Aktiv";
+"Add Album to Playlist" = "Lägg till album i spellista";
+"Add Track to Playlist" = "Lägg till låt i spellista";
 "Add a comment…" = "Lägg till en kommentar…";
 "Add a WebKit-compatible extension to get started." = "Lägg till ett WebKit-kompatibelt tillägg för att komma igång.";
 "Add Extension…" = "Lägg till tillägg…";
 "Add to Favorites" = "Lägg till i favoriter";
 "Add to Library" = "Lägg till i biblioteket";
-"Add to Playlist" = "Lägg till i spellista";
 "Add to Queue" = "Lägg till i kön";
 "Add to Sidebar" = "Lägg till i sidofältet";
 "Add to Watch Later" = "Lägg till i Titta senare";
