@@ -49,7 +49,7 @@ final class MusicTransport {
 
     func start(_ item: Item, at startAt: TimeInterval? = nil, playing: Bool = true) {
         let player = self.player
-        if case let .loaded(load) = player.binding, load.videoId == item.song.videoId,
+        if case .loaded = player.binding, player.currentTrack?.videoId == item.song.videoId,
            player.playingEntryID == item.entryID, player.currentEpisode == item.episode
         {
             if let startAt {
@@ -91,6 +91,18 @@ final class MusicTransport {
     func reload(at position: TimeInterval, playing: Bool) {
         guard self.player.currentTrack != nil else { return }
         self.issueLoad(at: position, playing: playing)
+    }
+
+    func syncVideoRecording() {
+        let player = self.player
+        guard let track = player.currentTrack, let load = player.binding.load, load.videoId != self.webVideoId(for: track),
+              load.videoId == track.videoId || load.videoId == track.videoCounterpartId
+        else { return }
+        guard player.state != .ended else {
+            player.binding = .deferred(resumeAt: 0)
+            return
+        }
+        self.issueLoad(at: player.progress, playing: load.wantsPlayback)
     }
 
     func clearBackStack() {
@@ -145,10 +157,14 @@ final class MusicTransport {
             return
         case .deferred:
             player.binding = .deferred(resumeAt: time)
+            if player.state == .ended {
+                player.state = .paused
+            }
         case var .loading(load):
             load.startAt = time
             player.binding = .loading(load)
         case .loaded:
+            player.webSync.startRecovery.retire()
             self.seekLoaded(to: time)
             return
         }
@@ -233,6 +249,7 @@ final class MusicTransport {
         player.duration = 0
         player.isShowingAd = false
         player.webSync.reset()
+        player.lyricsTimeline.resetPlayback()
         player.library.trackDidChange(nil)
         player.nowPlayingTracklistProvider?.update(track: nil, duration: 0)
     }
@@ -296,6 +313,7 @@ private extension MusicTransport {
     func seekLoaded(to time: TimeInterval) {
         self.player.webPlayer.seek(to: time)
         self.player.progress = time
+        self.player.lyricsTimeline.seek(to: time)
         if self.player.state == .ended {
             self.player.state = .paused
         }
@@ -314,7 +332,8 @@ private extension MusicTransport {
         player.isShowingAd = false
         player.currentLyricsLineIndex = nil
         player.currentLyricsDisplayTimeMs = nil
-        player.updateVideoAvailability(hasVideo: item.song.hasVideo ?? false)
+        player.lyricsTimeline.resetPlayback()
+        player.updateVideoAvailability(hasVideo: item.song.hasVideoContent)
         player.library.trackDidChange(item.song)
         player.presentation.trackDidChange()
         player.nowPlayingTracklistProvider?.update(track: item.song, duration: 0)
@@ -322,8 +341,8 @@ private extension MusicTransport {
 
     func issueLoad(at startAt: TimeInterval, playing: Bool) {
         let player = self.player
-        guard let videoId = player.currentTrack?.videoId else { return }
-        let load = MusicWebLoad(videoId: videoId, startAt: startAt, wantsPlayback: playing)
+        guard let track = player.currentTrack else { return }
+        let load = MusicWebLoad(videoId: self.webVideoId(for: track), startAt: startAt, wantsPlayback: playing)
         player.binding = .loading(load)
         player.progress = startAt
         player.state = playing ? .loading : .paused
@@ -332,10 +351,15 @@ private extension MusicTransport {
         self.afterTrackChange()
     }
 
+    func webVideoId(for song: Song) -> String {
+        self.player.showVideo ? song.videoCounterpartId ?? song.videoId : song.videoId
+    }
+
     func afterTrackChange() {
         let player = self.player
         self.metadataTask?.cancel()
-        if let videoId = player.currentTrack?.videoId, player.currentTrack?.feedbackTokens == nil {
+        if let track = player.currentTrack, player.library.needsPlaybackMetadata(track) {
+            let videoId = track.videoId
             self.metadataTask = Task { [player] in
                 await player.library.fetchSongMetadata(videoId: videoId)
             }

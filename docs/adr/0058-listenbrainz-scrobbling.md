@@ -1,4 +1,4 @@
-# ADR-0056: ListenBrainz scrobbling and per-service delivery
+# ADR-0058: ListenBrainz scrobbling and per-service delivery
 
 ## Status
 

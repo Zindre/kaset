@@ -80,6 +80,7 @@ final class PlayerService {
     @ObservationIgnored lazy var session = PlaybackSessionStore(player: self)
     @ObservationIgnored lazy var library = CurrentTrackLibrary(player: self)
     @ObservationIgnored lazy var presentation = PlayerPresentation(player: self)
+    @ObservationIgnored lazy var lyricsTimeline = SyncedLyricsTimeline(onOutput: { [unowned self] in (self.currentLyricsLineIndex, self.currentLyricsDisplayTimeMs) = ($0.lineIndex, $0.displayTimeMs) })
 
     init() {
         self.session.loadPreferences()
@@ -265,7 +266,7 @@ final class PlayerService {
         if let track, let id = track["id"].string, let title = track["title"].string, let videoId = track["videoId"].string {
             self.currentTrack = Song(
                 id: id, title: title, artists: [Artist(id: "mock-artist", name: track["artist"].string ?? "Unknown Artist")],
-                album: nil, duration: track["duration"].double, thumbnailURL: nil, videoId: videoId, hasVideo: track["hasVideo"].bool
+                album: nil, duration: track["duration"].double, thumbnailURL: nil, videoId: videoId, videoAvailability: track["hasVideo"].bool.map(VideoAvailability.init) ?? .unresolved
             )
             self.currentTrackHasVideo = track["hasVideo"].bool ?? false
         }

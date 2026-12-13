@@ -22,6 +22,7 @@ final class MusicWebSync {
     var adStallGrace: Duration = .seconds(15)
     var injectionRetryDelay: Duration = .seconds(2)
 
+    let startRecovery: MusicStartRecovery
     private unowned let player: PlayerService
     private(set) var injection: Injection = .none
     private var retryTask: Task<Void, Never>?
@@ -31,6 +32,7 @@ final class MusicWebSync {
 
     init(player: PlayerService) {
         self.player = player
+        self.startRecovery = MusicStartRecovery(player: player)
     }
 
     var isHandingOff: Bool {
@@ -49,6 +51,7 @@ final class MusicWebSync {
         self.endingToken = nil
         self.injection = .none
         self.lastAdProgress = nil
+        self.startRecovery.reset()
     }
 
     func handle(_ event: MusicBridgeEvent) {
@@ -61,9 +64,6 @@ final class MusicWebSync {
             NowPlayingManager.shared.receive(command)
         case let .airPlay(isConnected):
             self.player.isAirPlayConnected = isConnected
-        case let .lyrics(lineIndex, timeMs):
-            self.player.currentLyricsLineIndex = lineIndex
-            self.player.currentLyricsDisplayTimeMs = timeMs
         case let .injection(videoId, confirmed, sourceNotReady):
             self.handleInjectionResult(videoId: videoId, confirmed: confirmed, sourceNotReady: sourceNotReady)
         }
@@ -103,6 +103,7 @@ final class MusicWebSync {
         player.isShowingAd = state.isAd
         if state.isAd {
             self.recordAdProgress(state.progress)
+            player.lyricsTimeline.holdPosition(at: .now)
             return
         }
         switch player.binding {
@@ -115,6 +116,7 @@ final class MusicWebSync {
         default:
             return
         }
+        self.startRecovery.observe(state)
     }
 
     private func confirm(_ load: MusicWebLoad, state: MusicWebState) {
@@ -135,6 +137,7 @@ final class MusicWebSync {
     private func applyClock(_ state: MusicWebState, progress: TimeInterval? = nil) {
         let player = self.player
         let wantsPlayback = player.binding.wantsPlayback
+        let videoId = player.currentTrack.flatMap { $0.videoCounterpartId == state.videoId ? $0.videoId : nil } ?? state.videoId
         if state.isPlaying, !wantsPlayback {
             player.webPlayer.pause()
         }
@@ -142,7 +145,14 @@ final class MusicWebSync {
             isPlaying: state.isPlaying && wantsPlayback,
             progress: progress ?? state.progress,
             duration: state.duration,
-            observedVideoId: state.videoId
+            observedVideoId: videoId
+        )
+        player.lyricsTimeline.observePlayback(
+            progress: progress ?? state.progress,
+            isPlaying: state.isPlaying && wantsPlayback,
+            rate: state.playbackRate,
+            videoId: videoId,
+            at: .now
         )
         player.library.applyWebMetadata(state)
     }
@@ -156,6 +166,7 @@ final class MusicWebSync {
             player.transport.adopt(next, token: load.token)
             self.applyClock(state)
             self.syncInjection()
+            player.transport.syncVideoRecording()
             return
         }
         guard !self.isHandingOff else { return }
