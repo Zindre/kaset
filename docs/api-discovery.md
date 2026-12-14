@@ -1020,7 +1020,7 @@ Implementation notes:
 
 ##### Add Several Songs to Playlist (`browse/edit_playlist`)
 
-"Add Album to Playlist" sends one `ACTION_ADD_VIDEO` action per track, in album order, each with `"dedupeOption": "DEDUPE_OPTION_DROP_DUPLICATE"`. `DEDUPE_OPTION_CHECK` refuses the whole request when the playlist already holds one of the tracks, and `DEDUPE_OPTION_SKIP` skips the check and stores a second copy. These meanings come from other open-source YouTube Music clients, not from a capture of our own. A refused edit answers HTTP 200 with `"status": "STATUS_FAILED"`, which the client reports as an error.
+"Add Album to Playlist" sends one `ACTION_ADD_VIDEO` action per track, in album order, each with `"dedupeOption": "DEDUPE_OPTION_DROP_DUPLICATE"`. `DEDUPE_OPTION_CHECK` refuses the whole request when the playlist already holds one of the tracks, and `DEDUPE_OPTION_SKIP` skips the check and stores a second copy. These meanings come from other open-source YouTube Music clients, not from a capture of our own. Adding an album was confirmed in the app on a signed-in account on 2026-12-14, but the responses for partly and fully duplicated albums have not been captured. A refused edit answers HTTP 200 with `"status": "STATUS_FAILED"`, which the client reports as an error.
 
 ##### Create Playlist (`playlist/create`)
 

@@ -130,7 +130,7 @@ struct AddToPlaylistContextMenu: View {
 
     private func presentAlbumError(_ error: any Error, owner: MusicAccountMutationOwner) {
         guard !(error is CancellationError), self.playerService.acceptsAccountMutationOwner(owner) else { return }
-        DiagnosticsLogger.api.error("Failed to add album to playlist: \(error.localizedDescription)")
+        DiagnosticsLogger.api.error("Album playlist action failed: \(error.localizedDescription)")
         SongActionsHelper.presentLibraryUpdateError(error)
     }
 
@@ -140,6 +140,8 @@ struct AddToPlaylistContextMenu: View {
         let isValid = { self.playerService.acceptsAccountMutationOwner(owner) }
         var videoIds = [self.song.videoId]
         if let album {
+            self.isCreatingPlaylist = true
+            defer { self.isCreatingPlaylist = false }
             do {
                 videoIds = try await LibraryMutationActions.albumVideoIds(album, client: self.client)
             } catch {

@@ -82,6 +82,27 @@ extension LibraryMutationSerialTests {
             #expect(self.client.addSongsToPlaylistCalls.isEmpty)
         }
 
+        @Test("A continuation token that repeats ends album paging")
+        func addAlbumToPlaylistStopsOnRepeatedToken() async throws {
+            let album = TestFixtures.makeAlbum(id: "MPRE-a")
+            self.client.playlistDetails[album.id] = PlaylistDetail(
+                playlist: TestFixtures.makePlaylist(id: album.id),
+                tracks: [TestFixtures.makeSong(id: "one")]
+            )
+            self.client.playlistContinuationTracks[album.id] = [[TestFixtures.makeSong(id: "unused")]]
+            self.client.forcedPlaylistContinuationResponses = ["two", "three", "four"].map {
+                PlaylistContinuationResponse(tracks: [TestFixtures.makeSong(id: $0)], continuationToken: "repeated")
+            }
+            let videoIds = try await LibraryMutationActions.albumVideoIds(album, client: self.client)
+            #expect(videoIds == ["one", "two", "three"])
+        }
+
+        @Test("Only album pages offer themselves as the album to add", arguments: [("MPRE-a", true), ("OLAK5uy_a", true), ("VLPL-a", false)])
+        func pageAlbum(id: String, isAlbum: Bool) {
+            let detail = PlaylistDetail(playlist: TestFixtures.makePlaylist(id: id), tracks: [])
+            #expect(detail.pageAlbum?.id == (isAlbum ? id : nil))
+        }
+
         private func option(_ playlistId: String) -> AddToPlaylistOption {
             AddToPlaylistOption(playlistId: playlistId, title: "Target", subtitle: nil, thumbnailURL: nil, isSelected: false, privacyStatus: nil)
         }

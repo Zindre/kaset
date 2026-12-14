@@ -90,7 +90,8 @@ enum LibraryMutationActions {
         let requiresAuth = response.detail.requiresPersonalAccountForContinuations
         var tracks = response.detail.tracks
         var token = response.continuationToken
-        while let current = token {
+        var seenTokens = Set<String>()
+        while let current = token, seenTokens.insert(current).inserted {
             let page = try await client.getPlaylistContinuation(token: current, requiresAuth: requiresAuth)
             guard !page.tracks.isEmpty else { break }
             tracks += page.tracks
@@ -98,7 +99,7 @@ enum LibraryMutationActions {
         }
         var seen = Set<String>()
         let videoIds = tracks.filter(\.isPlayable).map(\.videoId).filter { seen.insert($0).inserted }
-        guard !videoIds.isEmpty else { throw YTMusicError.invalidInput("This album has no playable tracks.") }
+        guard !videoIds.isEmpty else { throw YTMusicError.unknown(message: "This album has no playable tracks.") }
         return videoIds
     }
 

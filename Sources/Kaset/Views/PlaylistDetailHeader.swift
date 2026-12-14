@@ -183,7 +183,7 @@ struct PlaylistDetailHeader: View {
             defer { self.isUpdatingLibrary = false }
             do {
                 if detail.isAlbum, let target = detail.libraryTargetId {
-                    let album = PlaylistDetailView.fallbackAlbum(detail)
+                    let album = detail.fallbackAlbum
                     try await LibraryMutationActions.setAlbum(album, inLibrary: !isInLibrary, targetPlaylistId: target, client: client)
                 } else if !detail.isAlbum {
                     try await LibraryMutationActions.setPlaylist(playlist, inLibrary: !isInLibrary, client: client)

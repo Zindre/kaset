@@ -114,6 +114,22 @@ struct PlaylistDetail: Identifiable {
         let count = self.resolvedTrackCount
         return count == 1 ? "1 song" : "\(count.formatted()) songs"
     }
+
+    var fallbackAlbum: Album {
+        Album(
+            id: self.id,
+            title: self.title,
+            artists: self.author.map { [$0] } ?? [],
+            thumbnailURL: self.thumbnailURL,
+            year: nil,
+            trackCount: self.resolvedTrackCount,
+            libraryTargetId: self.libraryTargetId
+        )
+    }
+
+    var pageAlbum: Album? {
+        self.isAlbum ? self.fallbackAlbum : nil
+    }
 }
 
 struct PlaylistTracksResponse {

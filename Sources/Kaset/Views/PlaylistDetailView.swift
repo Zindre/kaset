@@ -115,18 +115,6 @@ struct PlaylistDetailView: View {
         )
     }
 
-    static func fallbackAlbum(_ detail: PlaylistDetail) -> Album {
-        Album(
-            id: detail.id,
-            title: detail.title,
-            artists: detail.author.map { [$0] } ?? [],
-            thumbnailURL: detail.thumbnailURL,
-            year: nil,
-            trackCount: detail.trackCount ?? detail.tracks.count,
-            libraryTargetId: detail.libraryTargetId
-        )
-    }
-
     private func contentView(_ detail: PlaylistDetail) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -193,7 +181,7 @@ struct PlaylistDetailView: View {
                 song: track,
                 client: self.viewModel.client,
                 play: play,
-                pageAlbum: detail.isAlbum ? Self.fallbackAlbum(detail) : nil,
+                pageAlbum: detail.pageAlbum,
                 showsGoToAlbum: !detail.isAlbum
             )
         }
@@ -214,7 +202,7 @@ struct PlaylistDetailView: View {
     }
 
     private func playableTracks(_ tracks: [Song], detail: PlaylistDetail) -> [Song] {
-        self.playableTracks(tracks, fallbackArtist: detail.author?.name, fallbackAlbum: Self.fallbackAlbum(detail))
+        self.playableTracks(tracks, fallbackArtist: detail.author?.name, fallbackAlbum: detail.fallbackAlbum)
     }
 
     private func playAndLoadFullPlaylist(_ tracks: [Song], startingAt index: Int, detail: PlaylistDetail) {

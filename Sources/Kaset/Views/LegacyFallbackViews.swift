@@ -119,6 +119,7 @@ struct SimplePlaylistDetailView: View {
                     song: track,
                     client: self.viewModel.client,
                     play: { self.play(index, in: tracks) },
+                    pageAlbum: self.viewModel.playlistDetail?.pageAlbum,
                     showsGoToAlbum: self.viewModel.playlistDetail?.isAlbum != true
                 )
             }
