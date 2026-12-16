@@ -500,6 +500,14 @@ if isPlaying && playerService.showMiniPlayer {
 
 **Solution**: Mini player toast allows user to click play
 
+### Short Gap After Resuming a Long Pause
+
+**Symptom**: After a long pause, playback resumes from the page's buffer, then stops for a second or two before it continues. The music.youtube.com website does the same.
+
+**Cause**: Most likely the page's stream data goes stale while paused. Player responses carry `streamingData.expiresInSeconds`, which is commonly about six hours. Once the buffered audio runs out, the player has to fetch fresh stream data before it can continue.
+
+**Solution**: `MusicTransport.resume()` reloads the track at its current position when it has been paused for at least `reloadAfterPause` (30 minutes). A reload makes the start take about a second longer, but the song then plays without the gap. Shorter pauses still resume the page directly.
+
 ## User Agent
 
 We use Safari's user agent to avoid "browser not optimized" warnings:

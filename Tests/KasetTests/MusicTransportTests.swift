@@ -56,6 +56,29 @@ struct MusicTransportTests {
         #expect(self.player.state == .playing)
     }
 
+    @Test("Resuming after a long pause reloads the track at its position instead of playing stale media")
+    func resumeAfterLongPauseReloads() async {
+        defer { self.harness.tearDown() }
+        self.player.transport.reloadAfterPause = .zero
+        await self.start("a")
+        self.harness.confirm(progress: 42)
+        await self.player.pause()
+        self.harness.web.reset()
+
+        await self.player.resume()
+        let load = self.harness.load
+        #expect(self.harness.web.loads == [load].compactMap(\.self))
+        #expect(load?.videoId == "a")
+        #expect(load?.startAt == 42)
+        #expect(load?.wantsPlayback == true)
+        #expect(!self.harness.web.calls.contains(.play))
+        #expect(self.player.state == .loading)
+
+        self.harness.web.reset()
+        await self.player.resume()
+        #expect(self.harness.web.loads.isEmpty)
+    }
+
     @Test("Next and previous move through the queue, and previous restarts after three seconds")
     func nextPrevious() async {
         defer { self.harness.tearDown() }

@@ -8,8 +8,11 @@ final class MusicTransport {
         let episode: ArtistEpisode?
     }
 
+    var reloadAfterPause: Duration = .seconds(30 * 60)
+
     private unowned let player: PlayerService
     private var backStack: [UUID] = []
+    private var pausedAt: ContinuousClock.Instant?
     private var metadataTask: Task<Void, Never>?
 
     init(player: PlayerService) {
@@ -111,6 +114,8 @@ final class MusicTransport {
 
     func resume() {
         let player = self.player
+        let pausedFor = self.pausedAt.map { ContinuousClock.now - $0 }
+        self.pausedAt = nil
         switch player.binding {
         case .idle:
             return
@@ -120,6 +125,10 @@ final class MusicTransport {
             player.binding = player.binding.settingPlayback(true)
             player.state = .loading
         case .loaded:
+            if let pausedFor, pausedFor >= self.reloadAfterPause {
+                self.issueLoad(at: player.state == .ended ? 0 : player.progress, playing: true)
+                return
+            }
             if player.state == .ended {
                 player.webPlayer.seek(to: 0)
                 player.progress = 0
@@ -131,6 +140,7 @@ final class MusicTransport {
 
     func pause() {
         let player = self.player
+        self.pausedAt = .now
         player.binding = player.binding.settingPlayback(false)
         if player.state != .ended, player.state != .idle {
             player.state = .paused
