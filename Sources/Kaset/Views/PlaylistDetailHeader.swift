@@ -118,7 +118,13 @@ struct PlaylistDetailHeader: View {
     @ViewBuilder
     private func playbackActions(showsPlayTitle: Bool, showsTitles: Bool) -> some View {
         let tracks = self.playableTracks
-        self.button(String(localized: "Play"), "play.fill", showsTitle: showsPlayTitle, minWidth: showsPlayTitle ? 96 : nil, action: self.onPlay)
+        let playback = PagePlayback(detail: self.detail, player: self.playerService)
+        self.button(
+            playback == .playing ? String(localized: "Pause") : String(localized: "Play"),
+            playback == .playing ? "pause.fill" : "play.fill",
+            showsTitle: showsPlayTitle,
+            minWidth: showsPlayTitle ? 96 : nil
+        ) { self.togglePlayback(playback) }
             .disabled(tracks.isEmpty)
         self.button(String(localized: "Play Next"), "text.insert", showsTitle: showsTitles) {
             self.playerService.queueEditor.insertNextInQueue(tracks)
@@ -171,6 +177,17 @@ struct PlaylistDetailHeader: View {
         }
         .buttonStyle(.bordered)
         .controlSize(.large)
+    }
+
+    private func togglePlayback(_ playback: PagePlayback) {
+        switch playback {
+        case .playing:
+            Task { await self.playerService.pause() }
+        case .paused:
+            Task { await self.playerService.resume() }
+        case .other:
+            self.onPlay()
+        }
     }
 
     private func toggleLibrary(isInLibrary: Bool) {
