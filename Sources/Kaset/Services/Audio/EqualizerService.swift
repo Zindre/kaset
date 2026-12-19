@@ -219,7 +219,7 @@ final class EqualizerService {
 
     private func listenForDefaultOutputChanges() {
         var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, nil) { [weak self] _, _ in
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main) { [weak self] _, _ in
             Task { @MainActor in
                 guard let self, self.isWanted else { return }
                 self.scheduleStart(after: .milliseconds(50), restarting: true)
